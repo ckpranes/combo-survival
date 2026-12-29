@@ -63,15 +63,29 @@ export class Arena {
   }
 
   /**
+   * Computes uniform scale and centering offset to map arena coords to the viewport.
+   * @param {number} viewportWidth
+   * @param {number} viewportHeight
+   * @returns {{ scale: number, offsetX: number, offsetY: number }}
+   */
+  getViewportTransform(viewportWidth, viewportHeight) {
+    const scale = Math.min(viewportWidth / this.width, viewportHeight / this.height);
+    return {
+      scale,
+      offsetX: (viewportWidth - this.width * scale) * 0.5,
+      offsetY: (viewportHeight - this.height * scale) * 0.5,
+    };
+  }
+
+  /**
    * Renders the full arena scaled and centered into the current canvas viewport.
    * @param {CanvasRenderingContext2D} ctx
    * @param {number} viewportWidth
    * @param {number} viewportHeight
+   * @param {() => void} [renderEntities]
    */
-  render(ctx, viewportWidth, viewportHeight) {
-    const scale = Math.min(viewportWidth / this.width, viewportHeight / this.height);
-    const offsetX = (viewportWidth - this.width * scale) * 0.5;
-    const offsetY = (viewportHeight - this.height * scale) * 0.5;
+  render(ctx, viewportWidth, viewportHeight, renderEntities) {
+    const { scale, offsetX, offsetY } = this.getViewportTransform(viewportWidth, viewportHeight);
 
     ctx.save();
     ctx.translate(offsetX, offsetY);
@@ -86,6 +100,9 @@ export class Arena {
     this._renderScenery(ctx);
     this._renderDustMotes(ctx);
     this._renderPlatforms(ctx);
+    if (renderEntities) {
+      renderEntities();
+    }
     this._renderBoundaries(ctx);
 
     ctx.restore();
