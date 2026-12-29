@@ -21,7 +21,11 @@ export class Player {
     this.facing = 1; // 1 = right, -1 = left
     this.grounded = false;
     this.coyoteTimer = 0;
+    this.airJumpsLeft = PLAYER_CONFIG.MAX_AIR_JUMPS;
     this.dropThroughTimer = 0;
+    this.dashTimer = 0;
+    this.dashCooldown = 0;
+    this.dashDir = 1;
 
     this.animState = 'idle';
     this.animTime = 0;
@@ -30,6 +34,7 @@ export class Player {
 
     this.trail = [];
     this.dust = [];
+    this.afterimages = [];
 
     this.reset();
   }
@@ -46,13 +51,18 @@ export class Player {
     this.facing = 1;
     this.grounded = true;
     this.coyoteTimer = PLAYER_CONFIG.COYOTE_TIME;
+    this.airJumpsLeft = PLAYER_CONFIG.MAX_AIR_JUMPS;
     this.dropThroughTimer = 0;
+    this.dashTimer = 0;
+    this.dashCooldown = 0;
+    this.dashDir = 1;
     this.animState = 'idle';
     this.animTime = 0;
     this.scaleX = 1;
     this.scaleY = 1;
     this.trail.length = 0;
     this.dust.length = 0;
+    this.afterimages.length = 0;
   }
 
   /**
@@ -63,56 +73,110 @@ export class Player {
     const bounds = this.arena.getBounds();
     const platforms = this.arena.getPlatforms();
 
-    // Horizontal movement
-    const axis = input.getHorizontalAxis();
-    if (axis !== 0) {
-      this.facing = axis;
-      const accel = this.grounded ? PLAYER_CONFIG.GROUND_ACCEL : PLAYER_CONFIG.AIR_ACCEL;
-      this.vx += axis * accel * dt;
-      if (Math.abs(this.vx) > PLAYER_CONFIG.MOVE_SPEED) {
-        this.vx = Math.sign(this.vx) * PLAYER_CONFIG.MOVE_SPEED;
-      }
-    } else if (this.grounded) {
-      const decel = PLAYER_CONFIG.GROUND_FRICTION * dt;
-      if (Math.abs(this.vx) <= decel) {
-        this.vx = 0;
-      } else {
-        this.vx -= Math.sign(this.vx) * decel;
-      }
-    } else {
-      // Gentle air drag
-      this.vx *= Math.pow(0.86, dt * 60);
+    // Timers
+    if (this.dashCooldown > 0) {
+      this.dashCooldown = Math.max(0, this.dashCooldown - dt);
     }
-
-    // Drop through one-way platform
     if (this.dropThroughTimer > 0) {
       this.dropThroughTimer = Math.max(0, this.dropThroughTimer - dt);
     }
-    if (this.grounded && input.isDownHeld() && this.y + this.height < bounds.bottom - 2) {
-      this.dropThroughTimer = PLAYER_CONFIG.DROP_THROUGH_TIME;
-      this.grounded = false;
-      this.y += 4;
+
+    const axis = input.getHorizontalAxis();
+
+    // Trigger responsive dash
+    if (input.isDashBuffered() && this.dashCooldown <= 0 && this.dashTimer <= 0) {
+      input.consumeDash();
+      this.dashDir = axis !== 0 ? axis : this.facing;
+      this.facing = this.dashDir;
+      this.dashTimer = PLAYER_CONFIG.DASH_DURATION;
+      this.dashCooldown = PLAYER_CONFIG.DASH_COOLDOWN;
+      this.vx = this.dashDir * PLAYER_CONFIG.DASH_SPEED;
+      this.vy = 0;
+      this.scaleX = 1.32;
+      this.scaleY = 0.74;
+      this._spawnDust(8, 1.4);
     }
 
-    // Coyote time & jump
-    if (this.grounded) {
-      this.coyoteTimer = PLAYER_CONFIG.COYOTE_TIME;
+    if (this.dashTimer > 0) {
+      this.dashTimer = Math.max(0, this.dashTimer - dt);
+      this.vx = this.dashDir * PLAYER_CONFIG.DASH_SPEED;
+      this.vy = 0;
+      this._spawnAfterimage();
     } else {
-      this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
-    }
+      // Horizontal movement with quick-turn boost
+      if (axis !== 0) {
+        this.facing = axis;
+        const baseAccel = this.grounded ? PLAYER_CONFIG.GROUND_ACCEL : PLAYER_CONFIG.AIR_ACCEL;
+        const reversing = this.vx !== 0 && Math.sign(this.vx) !== axis;
+        const accel = reversing ? baseAccel * PLAYER_CONFIG.TURN_BOOST : baseAccel;
+        this.vx += axis * accel * dt;
+        if (Math.abs(this.vx) > PLAYER_CONFIG.MOVE_SPEED) {
+          this.vx = Math.sign(this.vx) * PLAYER_CONFIG.MOVE_SPEED;
+        }
+      } else if (this.grounded) {
+        const decel = PLAYER_CONFIG.GROUND_FRICTION * dt;
+        if (Math.abs(this.vx) <= decel) {
+          this.vx = 0;
+        } else {
+          this.vx -= Math.sign(this.vx) * decel;
+        }
+      } else {
+        // Gentle air drag
+        this.vx *= Math.pow(0.86, dt * 60);
+      }
 
-    if (input.isJumpBuffered() && this.coyoteTimer > 0) {
-      this.vy = PLAYER_CONFIG.JUMP_VELOCITY;
-      this.grounded = false;
-      this.coyoteTimer = 0;
-      input.consumeJump();
-      this.scaleX = 0.78;
-      this.scaleY = 1.24;
-      this._spawnDust(6, 1.3);
-    }
+      // Drop through one-way platform
+      if (this.grounded && input.isDownHeld() && this.y + this.height < bounds.bottom - 2) {
+        this.dropThroughTimer = PLAYER_CONFIG.DROP_THROUGH_TIME;
+        this.grounded = false;
+        this.y += 4;
+      }
 
-    // Gravity
-    this.vy = Math.min(this.vy + PLAYER_CONFIG.GRAVITY * dt, PLAYER_CONFIG.MAX_FALL_SPEED);
+      // Coyote time & jump / double jump
+      if (this.grounded) {
+        this.coyoteTimer = PLAYER_CONFIG.COYOTE_TIME;
+        this.airJumpsLeft = PLAYER_CONFIG.MAX_AIR_JUMPS;
+      } else {
+        this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+      }
+
+      if (input.isJumpBuffered()) {
+        if (this.coyoteTimer > 0) {
+          this.vy = PLAYER_CONFIG.JUMP_VELOCITY;
+          this.grounded = false;
+          this.coyoteTimer = 0;
+          input.consumeJump();
+          this.scaleX = 0.78;
+          this.scaleY = 1.24;
+          this._spawnDust(6, 1.3);
+        } else if (this.airJumpsLeft > 0) {
+          this.vy = PLAYER_CONFIG.DOUBLE_JUMP_VELOCITY;
+          this.airJumpsLeft -= 1;
+          input.consumeJump();
+          this.scaleX = 0.8;
+          this.scaleY = 1.2;
+          this._spawnDust(8, 1.15);
+        }
+      }
+
+      // Variable jump height (early jump release cuts upward velocity)
+      if (!input.isJumpHeld() && this.vy < -180) {
+        this.vy *= Math.pow(PLAYER_CONFIG.JUMP_CUT_MULTIPLIER, dt * 10);
+      }
+
+      // Gravity with apex hang-time smoothing and fast-fall
+      let gravityScale = 1;
+      if (!this.grounded && Math.abs(this.vy) < PLAYER_CONFIG.APEX_VELOCITY_THRESHOLD) {
+        gravityScale = PLAYER_CONFIG.APEX_GRAVITY_SCALE;
+      } else if (!this.grounded && input.isDownHeld() && this.vy > 0) {
+        gravityScale = PLAYER_CONFIG.FAST_FALL_MULTIPLIER;
+      }
+
+      this.vy = Math.min(
+        this.vy + PLAYER_CONFIG.GRAVITY * gravityScale * dt,
+        PLAYER_CONFIG.MAX_FALL_SPEED
+      );
+    }
 
     // Move horizontally & clamp to arena walls
     this.x += this.vx * dt;
@@ -191,6 +255,7 @@ export class Player {
    */
   render(ctx) {
     this._renderDust(ctx);
+    this._renderAfterimages(ctx);
     this._renderTrail(ctx);
     this._renderShadow(ctx);
 
@@ -370,6 +435,35 @@ export class Player {
         this.dust.splice(i, 1);
       }
     }
+
+    // Dash afterimages
+    for (let i = this.afterimages.length - 1; i >= 0; i--) {
+      const img = this.afterimages[i];
+      img.life -= dt;
+      if (img.life <= 0) {
+        this.afterimages.splice(i, 1);
+      }
+    }
+  }
+
+  _spawnAfterimage() {
+    this.afterimages.push({
+      x: this.x,
+      y: this.y,
+      life: 0.16,
+      maxLife: 0.16,
+    });
+  }
+
+  _renderAfterimages(ctx) {
+    ctx.save();
+    for (const img of this.afterimages) {
+      const alpha = Math.max(0, img.life / img.maxLife) * 0.35;
+      ctx.fillStyle = `rgba(56, 189, 248, ${alpha})`;
+      this._roundRect(ctx, img.x + 2, img.y + 4, this.width - 4, this.height - 4, 8);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   _renderDust(ctx) {
