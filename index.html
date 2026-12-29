@@ -18,8 +18,11 @@
         <p class="tagline">Chain strikes. Keep the multiplier alive. Outlast the swarm.</p>
 
         <div class="launch-actions">
-          <button id="start-btn" class="btn btn-primary" type="button">
-            Start Run
+          <button id="training-btn" class="btn btn-primary" type="button">
+            Level 1: Training
+          </button>
+          <button id="start-btn" class="btn btn-ghost" type="button">
+            Survival Mode
           </button>
         </div>
 
@@ -36,7 +39,7 @@
     <!-- Active Gameplay HUD -->
     <header id="hud-overlay" class="hud-overlay" hidden>
       <div class="hud-left">
-        <div class="hud-pill">PHASE 10: HUD SYSTEM</div>
+        <div id="mode-pill" class="hud-pill">LEVEL 1: COMBO TRAINING</div>
         <div class="combo-panel" aria-live="polite">
           <div class="combo-header">
             <span id="combo-count" class="combo-count">0</span>

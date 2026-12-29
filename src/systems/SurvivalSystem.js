@@ -10,6 +10,7 @@ export class SurvivalSystem {
     this.survivalTime = 0;
     this.pressureLevel = 1;
     this.isOverloaded = false;
+    this.noPressure = false;
     this.status = 'SAFE';
     this.pulseTime = 0;
     this.inSafeZone = false;
@@ -22,12 +23,13 @@ export class SurvivalSystem {
     };
   }
 
-  reset() {
+  reset(options = {}) {
     this.danger = 0;
     this.survivalTime = 0;
     this.pressureLevel = 1;
     this.isOverloaded = false;
-    this.status = 'SAFE';
+    this.noPressure = Boolean(options.noPressure);
+    this.status = this.noPressure ? 'SAFE' : 'SAFE';
     this.pulseTime = 0;
     this.inSafeZone = false;
     this._relocateSafeZone(null);
@@ -57,6 +59,13 @@ export class SurvivalSystem {
 
     this.survivalTime += dt;
     this.pulseTime += dt;
+
+    if (this.noPressure) {
+      this.danger = 0;
+      this.status = 'SAFE';
+      this.pressureLevel = 1;
+      return;
+    }
     this.pressureLevel = 1 + Math.floor(this.survivalTime / SURVIVAL_CONFIG.PRESSURE_INTERVAL);
 
     // Safe zone timer & relocation

@@ -20,17 +20,20 @@ export class TargetSystem {
     this.spawnTimer = 0;
     this.elapsed = 0;
     this.nextId = 1;
+    this.stationaryOnly = false;
   }
 
   /**
    * Clears targets and seeds initial targets inside the arena.
    * @param {import('../entities/Player.js').Player} player
+   * @param {{ stationaryOnly?: boolean }} [options]
    */
-  reset(player) {
+  reset(player, options = {}) {
     this.targets = [];
     this.particles = [];
     this.spawnTimer = 0.6;
     this.elapsed = 0;
+    this.stationaryOnly = Boolean(options.stationaryOnly);
     for (let i = 0; i < TARGET_CONFIG.INITIAL_COUNT; i++) {
       this._spawnTarget(player);
     }
@@ -176,8 +179,11 @@ export class TargetSystem {
   _spawnTarget(player) {
     const bounds = this.arena.getBounds();
     const types = ['orb', 'drifter', 'pulse'];
-    const roll = Math.random();
-    const type = roll < 0.5 ? types[0] : roll < 0.82 ? types[1] : types[2];
+    let type = 'orb';
+    if (!this.stationaryOnly) {
+      const roll = Math.random();
+      type = roll < 0.5 ? types[0] : roll < 0.82 ? types[1] : types[2];
+    }
 
     const radius =
       TARGET_CONFIG.RADIUS_MIN +

@@ -4,7 +4,7 @@ import { ComboSystem } from '../systems/ComboSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 import { TargetSystem } from '../systems/TargetSystem.js';
 import { HudSystem } from '../ui/HudSystem.js';
-import { COMBO_CONFIG } from '../utils/Constants.js';
+import { COMBO_CONFIG, LEVEL_CONFIG } from '../utils/Constants.js';
 import { Arena } from '../world/Arena.js';
 
 const ACTION_LABELS = Object.freeze({
@@ -29,8 +29,10 @@ export class PlayScene {
     this.onExitToTitle = onExitToTitle;
 
     this.hud = new HudSystem();
+    this.modePillEl = document.getElementById('mode-pill');
     this.retryBtn = document.getElementById('retry-btn');
     this.gameoverTitleBtn = document.getElementById('gameover-title-btn');
+    this.level = LEVEL_CONFIG.SURVIVAL;
 
     this.input = new Input();
     this.arena = new Arena();
@@ -89,11 +91,18 @@ export class PlayScene {
     window.removeEventListener('keydown', this._handleKeyDown);
   }
 
+  setLevel(level) {
+    this.level = level ?? LEVEL_CONFIG.SURVIVAL;
+  }
+
   _restartRun() {
     this.combo.reset();
-    this.survival.reset();
+    this.survival.reset({ noPressure: this.level.noPressure });
     this.player.reset();
-    this.targets.reset(this.player);
+    this.targets.reset(this.player, { stationaryOnly: this.level.stationaryOnly });
+    if (this.modePillEl) {
+      this.modePillEl.textContent = this.level.label;
+    }
     this.hud.hideGameOver();
     this.hud.sync(this.combo, this.survival);
   }

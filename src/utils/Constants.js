@@ -116,3 +116,19 @@ export const TARGET_CONFIG = Object.freeze({
     pulse: 275,
   }),
 });
+
+export const LEVEL_CONFIG = Object.freeze({
+  TRAINING: Object.freeze({
+    id: 'training',
+    label: 'LEVEL 1: COMBO TRAINING',
+    stationaryOnly: true,
+    noPressure: true,
+    goalCombo: 10,
+  }),
+  SURVIVAL: Object.freeze({
+    id: 'survival',
+    label: 'SURVIVAL MODE',
+    stationaryOnly: false,
+    noPressure: false,
+  }),
+});
