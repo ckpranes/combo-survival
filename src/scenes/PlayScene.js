@@ -2,6 +2,7 @@ import { Input } from '../core/Input.js';
 import { Player } from '../entities/Player.js';
 import { BlockerSystem } from '../systems/BlockerSystem.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
+import { SaveSystem } from '../systems/SaveSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 import { TargetSystem } from '../systems/TargetSystem.js';
 import { HudSystem } from '../ui/HudSystem.js';
@@ -36,7 +37,8 @@ export class PlayScene {
     this.gameoverTitleBtn = document.getElementById('gameover-title-btn');
     this.level = LEVEL_CONFIG.SURVIVAL;
     this.runEnded = false;
-    this.highScore = Number(localStorage.getItem('comboSurvivalHighScore') || 0);
+    this.save = new SaveSystem();
+    this.highScore = this.save.getHighScore();
 
     this.input = new Input();
     this.arena = new Arena();
@@ -233,7 +235,7 @@ export class PlayScene {
 
       if (trainingWon || challengeWon || timedWon) {
         this.runEnded = true;
-        this._saveHighScore();
+        this._saveHighScore(this.level.id);
         this.hud.showGameOver(this.combo, this.survival, {
           eyebrow: challengeWon ? 'CHALLENGE CLEARED' : 'LEVEL COMPLETE',
           title: 'VICTORY',
@@ -246,7 +248,7 @@ export class PlayScene {
         });
       } else if (this.survival.isOverloaded) {
         this.runEnded = true;
-        this._saveHighScore();
+        this._saveHighScore(null);
         this.hud.showGameOver(this.combo, this.survival, {
           eyebrow: this.combo.breakFlash > 0 ? 'COMBO FAILURE' : 'ARENA OVERLOADED',
           title: 'GAME',
@@ -269,11 +271,13 @@ export class PlayScene {
     this.hud.sync(this.combo, this.survival);
   }
 
-  _saveHighScore() {
-    if (this.combo.score > this.highScore) {
-      this.highScore = this.combo.score;
-      localStorage.setItem('comboSurvivalHighScore', String(this.highScore));
-    }
+  _saveHighScore(completedLevelId = null) {
+    this.save.recordRun({
+      score: this.combo.score,
+      bestCombo: this.combo.bestCombo,
+      completedLevelId,
+    });
+    this.highScore = this.save.getHighScore();
   }
 
   /**
