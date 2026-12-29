@@ -51,11 +51,14 @@ export class PlayScene {
     this.survival = new SurvivalSystem();
     this.shockwaves = [];
     this.rewardFlash = 0;
+    this.shakeTime = 0;
+    this.shakeIntensity = 0;
     this.combo = new ComboSystem({
       onReward: (tier, bonus) => {
         this.survival.danger = Math.max(0, this.survival.danger - 10);
         this.combo.timer = Math.min(this.combo.maxDuration + 1.2, this.combo.timer + 0.8);
         this.rewardFlash = Math.min(0.45, 0.16 + tier * 0.05);
+        this._triggerShake(0.18, 6 + tier * 1.2);
         this.shockwaves.push({
           x: this.player.x + this.player.width * 0.5,
           y: this.player.y + this.player.height * 0.5,
@@ -170,6 +173,8 @@ export class PlayScene {
     if (this.pauseOverlay) this.pauseOverlay.hidden = true;
     this.shockwaves = [];
     this.rewardFlash = 0;
+    this.shakeTime = 0;
+    this.shakeIntensity = 0;
     this.combo.reset();
     this.survival.reset({
       noPressure: this.level.noPressure,
@@ -194,6 +199,9 @@ export class PlayScene {
     if (this.rewardFlash > 0) {
       this.rewardFlash = Math.max(0, this.rewardFlash - dt * 1.4);
     }
+    if (this.shakeTime > 0) {
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
+    }
     for (let i = this.shockwaves.length - 1; i >= 0; i--) {
       const sw = this.shockwaves[i];
       sw.life -= dt;
@@ -216,6 +224,7 @@ export class PlayScene {
       this.player.update(dt, this.input);
       const speedScale = 1 + Math.min(0.6, (this.survival.pressureLevel - 1) * 0.1);
       this.blockers.update(dt, this.player, () => {
+        this._triggerShake(0.22, 9);
         this.survival.danger = Math.min(100, this.survival.danger + 14);
         this.combo.popups.push({
           text: 'BLOCKER HIT! +14 DANGER',
@@ -230,6 +239,7 @@ export class PlayScene {
       this.targets.update(dt, this.player, (target) => {
         const pts = target.points * (this.level.scoreMultiplier ?? 1);
         this.combo.registerAction(target.style.label, pts, target.x, target.y);
+        this._triggerShake(0.08, target.type === 'bonus' ? 5 : 2.8);
         if (target.type === 'bonus') {
           this.combo.count += 2;
           if (this.combo.count > this.combo.bestCombo) {
@@ -291,6 +301,9 @@ export class PlayScene {
     if (this.rewardFlash > 0) {
       this.rewardFlash = Math.max(0, this.rewardFlash - dt * 1.4);
     }
+    if (this.shakeTime > 0) {
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
+    }
     for (let i = this.shockwaves.length - 1; i >= 0; i--) {
       const sw = this.shockwaves[i];
       sw.life -= dt;
@@ -315,7 +328,18 @@ export class PlayScene {
    * @param {number} width
    * @param {number} height
    */
+  _triggerShake(duration, intensity) {
+    this.shakeTime = Math.max(this.shakeTime, duration);
+    this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
+  }
+
   render(ctx, width, height) {
+    ctx.save();
+    if (this.shakeTime > 0) {
+      const s = this.shakeIntensity * Math.min(1, this.shakeTime * 6);
+      ctx.translate((Math.random() - 0.5) * s * 2, (Math.random() - 0.5) * s * 2);
+    }
+
     this.arena.render(ctx, width, height, () => {
       this.survival.renderSafeZone(ctx);
       this.blockers.render(ctx);
@@ -334,6 +358,7 @@ export class PlayScene {
       this.player.render(ctx);
       this.combo.renderPopups(ctx);
     });
+    ctx.restore();
     if (this.rewardFlash > 0) {
       ctx.save();
       ctx.fillStyle = `rgba(255, 184, 48, ${this.rewardFlash * 0.45})`;

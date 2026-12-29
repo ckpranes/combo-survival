@@ -183,6 +183,14 @@ export class TargetSystem {
       ctx.lineTo(0, r + 4);
       ctx.stroke();
 
+      // Rotating diamond shimmer for special bonus targets
+      if (t.type === 'bonus') {
+        ctx.rotate(this.elapsed * 2.8);
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-r * 0.9, -r * 0.9, r * 1.8, r * 1.8);
+      }
+
       ctx.restore();
     }
 
