@@ -86,3 +86,17 @@ export const SURVIVAL_CONFIG = Object.freeze({
   WARNING_THRESHOLD: 40,
   CRITICAL_THRESHOLD: 75,
 });
+
+export const TARGET_CONFIG = Object.freeze({
+  MAX_ACTIVE: 5,
+  INITIAL_COUNT: 3,
+  SPAWN_INTERVAL: 1.8,
+  MIN_SPAWN_INTERVAL: 0.75,
+  RADIUS_MIN: 16,
+  RADIUS_MAX: 21,
+  POINTS: Object.freeze({
+    orb: 150,
+    drifter: 200,
+    pulse: 275,
+  }),
+});

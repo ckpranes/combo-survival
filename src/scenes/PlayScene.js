@@ -2,6 +2,7 @@ import { Input } from '../core/Input.js';
 import { Player } from '../entities/Player.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
+import { TargetSystem } from '../systems/TargetSystem.js';
 import { COMBO_CONFIG } from '../utils/Constants.js';
 import { Arena } from '../world/Arena.js';
 
@@ -50,6 +51,7 @@ export class PlayScene {
     this.arena = new Arena();
     this.combo = new ComboSystem();
     this.survival = new SurvivalSystem();
+    this.targets = new TargetSystem(this.arena);
     this.player = new Player(this.arena, {
       onAction: (type, x, y) => {
         if (this.survival.isOverloaded) return;
@@ -100,6 +102,7 @@ export class PlayScene {
     this.combo.reset();
     this.survival.reset();
     this.player.reset();
+    this.targets.reset(this.player);
     if (this.gameOverOverlay) this.gameOverOverlay.hidden = true;
     this._syncHud();
   }
@@ -113,6 +116,10 @@ export class PlayScene {
 
     if (!this.survival.isOverloaded) {
       this.player.update(dt, this.input);
+      this.targets.update(dt, this.player, (target) => {
+        this.combo.registerAction(target.style.label, target.points, target.x, target.y);
+        this.survival.onPlayerAction(true);
+      });
       this.combo.update(dt);
       this.survival.update(dt, this.combo.count, this.combo.multiplier);
 
@@ -131,6 +138,7 @@ export class PlayScene {
    */
   render(ctx, width, height) {
     this.arena.render(ctx, width, height, () => {
+      this.targets.render(ctx);
       this.player.render(ctx);
       this.combo.renderPopups(ctx);
     });
