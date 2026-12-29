@@ -3,6 +3,7 @@ import { Player } from '../entities/Player.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 import { TargetSystem } from '../systems/TargetSystem.js';
+import { HudSystem } from '../ui/HudSystem.js';
 import { COMBO_CONFIG } from '../utils/Constants.js';
 import { Arena } from '../world/Arena.js';
 
@@ -15,50 +16,30 @@ const ACTION_LABELS = Object.freeze({
 
 /**
  * Active gameplay scene hosting the arcade arena, player character,
- * combo system, and survival danger mechanic.
+ * combo system, survival danger mechanic, targets, and HUD.
  */
 export class PlayScene {
   /**
    * @param {object} options
-   * @param {HTMLElement} options.hudElement
    * @param {HTMLButtonElement} options.backButton
    * @param {() => void} options.onExitToTitle
    */
-  constructor({ hudElement, backButton, onExitToTitle }) {
-    this.hudElement = hudElement;
+  constructor({ backButton, onExitToTitle }) {
     this.backButton = backButton;
     this.onExitToTitle = onExitToTitle;
 
-    this.comboPanelEl = document.querySelector('.combo-panel');
-    this.comboEl = document.getElementById('combo-count');
-    this.multEl = document.getElementById('combo-multiplier');
-    this.barEl = document.getElementById('combo-bar-fill');
-    this.scoreEl = document.getElementById('score-value');
-    this.bestEl = document.getElementById('best-combo-value');
-    this.chainEl = document.getElementById('combo-chain');
-
-    this.timeEl = document.getElementById('survival-time');
-    this.pressureEl = document.getElementById('pressure-level');
-    this.dangerStatusEl = document.getElementById('danger-status');
-    this.dangerFillEl = document.getElementById('danger-bar-fill');
-
-    this.gameOverOverlay = document.getElementById('gameover-overlay');
+    this.hud = new HudSystem();
     this.retryBtn = document.getElementById('retry-btn');
     this.gameoverTitleBtn = document.getElementById('gameover-title-btn');
-    this.finalTimeEl = document.getElementById('final-time');
-    this.finalScoreEl = document.getElementById('final-score');
-    this.finalBestEl = document.getElementById('final-best');
 
     this.input = new Input();
     this.arena = new Arena();
     this.survival = new SurvivalSystem();
     this.combo = new ComboSystem({
       onReward: () => {
-        // Crossing a multiplier tier rewards extra danger purge
         this.survival.danger = Math.max(0, this.survival.danger - 8);
       },
       onBreak: () => {
-        // Breaking an active streak adds a danger penalty
         this.survival.danger = Math.min(100, this.survival.danger + COMBO_CONFIG.BREAK_DANGER_PENALTY);
       },
     });
@@ -90,7 +71,7 @@ export class PlayScene {
   }
 
   onEnter() {
-    this.hudElement.hidden = false;
+    this.hud.show();
     this._restartRun();
     this.input.attach();
     this.backButton.addEventListener('click', this._handleBackClick);
@@ -100,8 +81,7 @@ export class PlayScene {
   }
 
   onExit() {
-    this.hudElement.hidden = true;
-    if (this.gameOverOverlay) this.gameOverOverlay.hidden = true;
+    this.hud.hide();
     this.input.detach();
     this.backButton.removeEventListener('click', this._handleBackClick);
     this.retryBtn?.removeEventListener('click', this._handleRetryClick);
@@ -114,8 +94,8 @@ export class PlayScene {
     this.survival.reset();
     this.player.reset();
     this.targets.reset(this.player);
-    if (this.gameOverOverlay) this.gameOverOverlay.hidden = true;
-    this._syncHud();
+    this.hud.hideGameOver();
+    this.hud.sync(this.combo, this.survival);
   }
 
   /**
@@ -135,11 +115,11 @@ export class PlayScene {
       this.survival.update(dt, this.combo.count, this.combo.multiplier, this.player, this.arena);
 
       if (this.survival.isOverloaded) {
-        this._showGameOver();
+        this.hud.showGameOver(this.combo, this.survival);
       }
     }
 
-    this._syncHud();
+    this.hud.sync(this.combo, this.survival);
   }
 
   /**
@@ -155,48 +135,5 @@ export class PlayScene {
       this.combo.renderPopups(ctx);
     });
     this.survival.renderOverlay(ctx, width, height);
-  }
-
-  _showGameOver() {
-    if (!this.gameOverOverlay) return;
-    this.finalTimeEl.textContent = this.survival.getFormattedTime();
-    this.finalScoreEl.textContent = this.combo.score.toLocaleString();
-    this.finalBestEl.textContent = String(this.combo.bestCombo);
-    this.gameOverOverlay.hidden = false;
-  }
-
-  _syncHud() {
-    if (!this.comboEl) return;
-
-    this.comboEl.textContent = String(this.combo.count);
-    this.comboEl.style.transform = `scale(${1 + this.combo.pulse * 0.22})`;
-    this.multEl.textContent =
-      this.combo.multiplier > 1
-        ? `${this.combo.multiplier}x ${this.combo.tierName}`
-        : '1x';
-    if (this.comboPanelEl) {
-      this.comboPanelEl.dataset.broken = this.combo.breakFlash > 0 ? 'true' : 'false';
-    }
-    this.barEl.style.transform = `scaleX(${this.combo.getDecayRatio()})`;
-    this.scoreEl.textContent = this.combo.score.toLocaleString();
-    this.bestEl.textContent = String(this.combo.bestCombo);
-    this.chainEl.textContent = this.combo.history.length > 0
-      ? this.combo.history.join(' → ')
-      : 'Chain Jump / Dash / Strike';
-
-    if (this.timeEl) {
-      this.timeEl.textContent = this.survival.getFormattedTime();
-    }
-    if (this.pressureEl) {
-      this.pressureEl.textContent = `LVL ${this.survival.pressureLevel}`;
-    }
-    if (this.dangerStatusEl) {
-      this.dangerStatusEl.textContent = this.survival.status;
-      this.dangerStatusEl.dataset.status = this.survival.status.toLowerCase();
-    }
-    if (this.dangerFillEl) {
-      this.dangerFillEl.style.transform = `scaleX(${this.survival.getDangerRatio()})`;
-      this.dangerFillEl.dataset.status = this.survival.status.toLowerCase();
-    }
   }
 }
