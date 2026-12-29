@@ -11,6 +11,8 @@ export class SurvivalSystem {
     this.pressureLevel = 1;
     this.isOverloaded = false;
     this.noPressure = false;
+    this.shrinkingSafeZone = false;
+    this.dangerBuildMultiplier = 1;
     this.status = 'SAFE';
     this.pulseTime = 0;
     this.inSafeZone = false;
@@ -18,6 +20,7 @@ export class SurvivalSystem {
       x: 640,
       y: 420,
       radius: SURVIVAL_CONFIG.SAFE_ZONE_RADIUS,
+      baseRadius: SURVIVAL_CONFIG.SAFE_ZONE_RADIUS,
       timer: SURVIVAL_CONFIG.SAFE_ZONE_DURATION,
       maxDuration: SURVIVAL_CONFIG.SAFE_ZONE_DURATION,
     };
@@ -29,7 +32,9 @@ export class SurvivalSystem {
     this.pressureLevel = 1;
     this.isOverloaded = false;
     this.noPressure = Boolean(options.noPressure);
-    this.status = this.noPressure ? 'SAFE' : 'SAFE';
+    this.shrinkingSafeZone = Boolean(options.shrinkingSafeZone);
+    this.dangerBuildMultiplier = options.dangerBuildMultiplier ?? 1;
+    this.status = 'SAFE';
     this.pulseTime = 0;
     this.inSafeZone = false;
     this._relocateSafeZone(null);
@@ -68,8 +73,12 @@ export class SurvivalSystem {
     }
     this.pressureLevel = 1 + Math.floor(this.survivalTime / SURVIVAL_CONFIG.PRESSURE_INTERVAL);
 
-    // Safe zone timer & relocation
+    // Safe zone timer, shrinking & relocation
     this.safeZone.timer -= dt;
+    if (this.shrinkingSafeZone) {
+      const ratio = Math.max(0.42, this.safeZone.timer / this.safeZone.maxDuration);
+      this.safeZone.radius = this.safeZone.baseRadius * ratio;
+    }
     if (this.safeZone.timer <= 0) {
       this._relocateSafeZone(arena);
     }
@@ -94,7 +103,8 @@ export class SurvivalSystem {
       const escalation =
         (this.survivalTime / 60) * SURVIVAL_CONFIG.ESCALATION_PER_MIN +
         (this.pressureLevel - 1) * 1.6;
-      let buildRate = SURVIVAL_CONFIG.BASE_BUILD_RATE + escalation;
+      let buildRate =
+        (SURVIVAL_CONFIG.BASE_BUILD_RATE + escalation) * this.dangerBuildMultiplier;
       if (this.inSafeZone) {
         buildRate *= SURVIVAL_CONFIG.SAFE_ZONE_BUILD_FACTOR;
       }
@@ -118,7 +128,7 @@ export class SurvivalSystem {
     const r = SURVIVAL_CONFIG.SAFE_ZONE_RADIUS;
     const x = bounds.left + r + 30 + Math.random() * (bounds.right - bounds.left - (r + 30) * 2);
     const y = bounds.top + r + 40 + Math.random() * (bounds.bottom - bounds.top - (r + 40) * 2);
-    this.safeZone = { x, y, radius: r, timer: duration, maxDuration: duration };
+    this.safeZone = { x, y, radius: r, baseRadius: r, timer: duration, maxDuration: duration };
   }
 
   /**

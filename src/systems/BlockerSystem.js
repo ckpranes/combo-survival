@@ -9,21 +9,32 @@ export class BlockerSystem {
   constructor(arena) {
     this.arena = arena;
     this.blockers = [];
+    this.rotators = [];
     this.enabled = false;
     this.hitCooldown = 0;
     this.elapsed = 0;
   }
 
   /**
-   * @param {{ enabled?: boolean, count?: number }} [options]
+   * @param {{ enabled?: boolean, count?: number, rotating?: boolean }} [options]
    */
   reset(options = {}) {
     this.enabled = Boolean(options.enabled);
     this.blockers = [];
+    this.rotators = [];
     this.hitCooldown = 0;
     this.elapsed = 0;
 
     if (!this.enabled) return;
+
+    if (options.rotating) {
+      this.rotators = [
+        { cx: 340, cy: 360, length: 92, angle: 0, speed: 1.55 },
+        { cx: 940, cy: 360, length: 92, angle: Math.PI * 0.5, speed: -1.65 },
+        { cx: 640, cy: 230, length: 78, angle: Math.PI * 0.25, speed: 1.9 },
+      ];
+      return;
+    }
 
     const count = options.count ?? 3;
     const presets = [
@@ -83,6 +94,24 @@ export class BlockerSystem {
         onHit?.();
       }
     }
+
+    // Rotating energy beam blockers
+    const px = player.x + player.width * 0.5;
+    const py = player.y + player.height * 0.5;
+    for (const r of this.rotators) {
+      r.angle += r.speed * dt;
+      if (this.hitCooldown <= 0 && player.dashTimer <= 0) {
+        const dx = Math.cos(r.angle) * r.length;
+        const dy = Math.sin(r.angle) * r.length;
+        const dist = this._pointToSegmentDist(px, py, r.cx - dx, r.cy - dy, r.cx + dx, r.cy + dy);
+        if (dist <= 22) {
+          this.hitCooldown = 0.7;
+          player.vx = (px < r.cx ? -1 : 1) * 440;
+          player.vy = -280;
+          onHit?.();
+        }
+      }
+    }
   }
 
   /**
@@ -113,7 +142,43 @@ export class BlockerSystem {
         ctx.fillRect(b.x + b.w * 0.5 - 2, b.y + 8, 4, b.h - 16);
       }
     }
+
+    // Rotating blockers
+    for (const r of this.rotators) {
+      const dx = Math.cos(r.angle) * r.length;
+      const dy = Math.sin(r.angle) * r.length;
+
+      ctx.strokeStyle = `rgba(255, 56, 92, ${pulse})`;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = '#ff385c';
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.moveTo(r.cx - dx, r.cy - dy);
+      ctx.lineTo(r.cx + dx, r.cy + dy);
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 184, 48, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(r.cx - dx, r.cy - dy);
+      ctx.lineTo(r.cx + dx, r.cy + dy);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1f2937';
+      ctx.beginPath();
+      ctx.arc(r.cx, r.cy, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
+  }
+
+  _pointToSegmentDist(px, py, x1, y1, x2, y2) {
+    const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+    if (l2 === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
+    return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
   }
 
   _overlaps(b, p) {

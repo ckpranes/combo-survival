@@ -99,7 +99,11 @@ export class PlayScene {
 
   _restartRun() {
     this.combo.reset();
-    this.survival.reset({ noPressure: this.level.noPressure });
+    this.survival.reset({
+      noPressure: this.level.noPressure,
+      shrinkingSafeZone: this.level.shrinkingSafeZone,
+      dangerBuildMultiplier: this.level.dangerBuildMultiplier ?? 1,
+    });
     this.player.reset();
     this.targets.reset(this.player, {
       stationaryOnly: this.level.stationaryOnly,
@@ -109,6 +113,7 @@ export class PlayScene {
     this.blockers.reset({
       enabled: this.level.blockersEnabled,
       count: this.level.blockerCount,
+      rotating: this.level.rotatingBlockers,
     });
     if (this.modePillEl) {
       this.modePillEl.textContent = this.level.label;
