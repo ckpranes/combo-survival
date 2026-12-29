@@ -29,6 +29,7 @@ export class PlayScene {
     this.backButton = backButton;
     this.onExitToTitle = onExitToTitle;
 
+    this.comboPanelEl = document.querySelector('.combo-panel');
     this.comboEl = document.getElementById('combo-count');
     this.multEl = document.getElementById('combo-multiplier');
     this.barEl = document.getElementById('combo-bar-fill');
@@ -49,8 +50,17 @@ export class PlayScene {
 
     this.input = new Input();
     this.arena = new Arena();
-    this.combo = new ComboSystem();
     this.survival = new SurvivalSystem();
+    this.combo = new ComboSystem({
+      onReward: () => {
+        // Crossing a multiplier tier rewards extra danger purge
+        this.survival.danger = Math.max(0, this.survival.danger - 8);
+      },
+      onBreak: () => {
+        // Breaking an active streak adds a danger penalty
+        this.survival.danger = Math.min(100, this.survival.danger + COMBO_CONFIG.BREAK_DANGER_PENALTY);
+      },
+    });
     this.targets = new TargetSystem(this.arena);
     this.player = new Player(this.arena, {
       onAction: (type, x, y) => {
@@ -120,7 +130,7 @@ export class PlayScene {
         this.combo.registerAction(target.style.label, target.points, target.x, target.y);
         this.survival.onPlayerAction(true);
       });
-      this.combo.update(dt);
+      this.combo.update(dt, this.player.x + this.player.width * 0.5, this.player.y);
       this.survival.update(dt, this.combo.count, this.combo.multiplier);
 
       if (this.survival.isOverloaded) {
@@ -158,7 +168,13 @@ export class PlayScene {
 
     this.comboEl.textContent = String(this.combo.count);
     this.comboEl.style.transform = `scale(${1 + this.combo.pulse * 0.22})`;
-    this.multEl.textContent = `${this.combo.multiplier}x`;
+    this.multEl.textContent =
+      this.combo.multiplier > 1
+        ? `${this.combo.multiplier}x ${this.combo.tierName}`
+        : '1x';
+    if (this.comboPanelEl) {
+      this.comboPanelEl.dataset.broken = this.combo.breakFlash > 0 ? 'true' : 'false';
+    }
     this.barEl.style.transform = `scaleX(${this.combo.getDecayRatio()})`;
     this.scoreEl.textContent = this.combo.score.toLocaleString();
     this.bestEl.textContent = String(this.combo.bestCombo);

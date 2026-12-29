@@ -67,6 +67,16 @@ export const COMBO_CONFIG = Object.freeze({
   MAX_HISTORY: 4,
   MULTIPLIER_STEP: 5,
   MAX_MULTIPLIER: 8,
+  BREAK_MIN_COMBO: 3,
+  BREAK_DANGER_PENALTY: 6,
+  REWARD_PER_TIER: 150,
+  TIER_NAMES: Object.freeze({
+    1: 'READY',
+    2: 'HOT',
+    3: 'BLAZING',
+    4: 'HYPER',
+    5: 'OVERDRIVE',
+  }),
   POINTS: Object.freeze({
     JUMP: 40,
     DOUBLE_JUMP: 80,
