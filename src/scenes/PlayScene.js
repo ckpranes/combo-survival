@@ -38,6 +38,7 @@ export class PlayScene {
     this.chainEl = document.getElementById('combo-chain');
 
     this.timeEl = document.getElementById('survival-time');
+    this.pressureEl = document.getElementById('pressure-level');
     this.dangerStatusEl = document.getElementById('danger-status');
     this.dangerFillEl = document.getElementById('danger-bar-fill');
 
@@ -131,7 +132,7 @@ export class PlayScene {
         this.survival.onPlayerAction(true);
       });
       this.combo.update(dt, this.player.x + this.player.width * 0.5, this.player.y);
-      this.survival.update(dt, this.combo.count, this.combo.multiplier);
+      this.survival.update(dt, this.combo.count, this.combo.multiplier, this.player, this.arena);
 
       if (this.survival.isOverloaded) {
         this._showGameOver();
@@ -148,6 +149,7 @@ export class PlayScene {
    */
   render(ctx, width, height) {
     this.arena.render(ctx, width, height, () => {
+      this.survival.renderSafeZone(ctx);
       this.targets.render(ctx);
       this.player.render(ctx);
       this.combo.renderPopups(ctx);
@@ -184,6 +186,9 @@ export class PlayScene {
 
     if (this.timeEl) {
       this.timeEl.textContent = this.survival.getFormattedTime();
+    }
+    if (this.pressureEl) {
+      this.pressureEl.textContent = `LVL ${this.survival.pressureLevel}`;
     }
     if (this.dangerStatusEl) {
       this.dangerStatusEl.textContent = this.survival.status;
