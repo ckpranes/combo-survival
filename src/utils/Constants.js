@@ -74,3 +74,15 @@ export const COMBO_CONFIG = Object.freeze({
     STRIKE: 100,
   }),
 });
+
+export const SURVIVAL_CONFIG = Object.freeze({
+  MAX_DANGER: 100,
+  BASE_BUILD_RATE: 14,       // per second when combo is inactive
+  ESCALATION_PER_MIN: 8,     // extra buildup per minute survived
+  DRAIN_BASE_RATE: 8,        // per second when combo is active
+  DRAIN_PER_MULTIPLIER: 3.5, // bonus drain per multiplier level
+  ACTION_PURGE: 2.4,         // instant danger reduction per action
+  CHAIN_PURGE_BONUS: 1.6,    // extra reduction when chaining different actions
+  WARNING_THRESHOLD: 40,
+  CRITICAL_THRESHOLD: 75,
+});

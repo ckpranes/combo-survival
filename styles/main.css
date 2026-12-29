@@ -300,3 +300,118 @@ kbd {
   color: var(--text-primary);
   margin-left: 0.2rem;
 }
+
+/* Survival Danger Meter */
+.danger-panel {
+  min-width: 240px;
+  padding: 0.65rem 0.95rem;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+}
+
+.danger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.danger-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.danger-status {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+}
+
+.danger-status[data-status="warning"] {
+  background: rgba(255, 184, 48, 0.2);
+  color: var(--accent-secondary);
+}
+
+.danger-status[data-status="critical"],
+.danger-status[data-status="overload"] {
+  background: rgba(255, 52, 52, 0.25);
+  color: #ff5e5e;
+}
+
+.danger-bar {
+  margin-top: 0.45rem;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.danger-bar-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #38bdf8, #ffb830);
+  transition: background 180ms ease;
+}
+
+.danger-bar-fill[data-status="warning"] {
+  background: linear-gradient(90deg, #ffb830, #ff5e3a);
+}
+
+.danger-bar-fill[data-status="critical"],
+.danger-bar-fill[data-status="overload"] {
+  background: linear-gradient(90deg, #ff5e3a, #ff2e4c);
+}
+
+.danger-sub {
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.danger-sub strong {
+  color: var(--text-primary);
+  margin-left: 0.25rem;
+}
+
+.gameover-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  padding: 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+}
+
+.gameover-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.gameover-stats span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.gameover-stats strong {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--accent-secondary);
+}

@@ -36,7 +36,7 @@
     <!-- Active Gameplay HUD -->
     <header id="hud-overlay" class="hud-overlay" hidden>
       <div class="hud-left">
-        <div class="hud-pill">PHASE 5: COMBO SYSTEM</div>
+        <div class="hud-pill">PHASE 6: SURVIVAL MECHANIC</div>
         <div class="combo-panel" aria-live="polite">
           <div class="combo-header">
             <span id="combo-count" class="combo-count">0</span>
@@ -50,6 +50,17 @@
         </div>
       </div>
 
+      <div class="danger-panel" aria-live="polite">
+        <div class="danger-header">
+          <span class="danger-title">ARENA DANGER</span>
+          <span id="danger-status" class="danger-status" data-status="safe">SAFE</span>
+        </div>
+        <div class="danger-bar">
+          <div id="danger-bar-fill" class="danger-bar-fill" data-status="safe"></div>
+        </div>
+        <div class="danger-sub">TIME <strong id="survival-time">0:00</strong></div>
+      </div>
+
       <div class="hud-right">
         <div class="stats-pill">
           <span>SCORE <strong id="score-value">0</strong></span>
@@ -58,6 +69,35 @@
         <button id="back-to-title-btn" class="btn btn-ghost" type="button">Title Screen</button>
       </div>
     </header>
+
+    <!-- Game Over / Arena Overload Overlay -->
+    <section id="gameover-overlay" class="launch-screen" aria-labelledby="gameover-title" hidden>
+      <div class="launch-card">
+        <p class="eyebrow">ARENA OVERLOADED</p>
+        <h2 id="gameover-title" class="game-title">RUN <span>ENDED</span></h2>
+        <p class="tagline">Keep chaining actions to drain arena danger before it hits 100%.</p>
+
+        <div class="gameover-stats">
+          <div>
+            <span>TIME</span>
+            <strong id="final-time">0:00</strong>
+          </div>
+          <div>
+            <span>SCORE</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div>
+            <span>BEST COMBO</span>
+            <strong id="final-best">0</strong>
+          </div>
+        </div>
+
+        <div class="launch-actions">
+          <button id="retry-btn" class="btn btn-primary" type="button">Retry Run</button>
+          <button id="gameover-title-btn" class="btn btn-ghost" type="button">Title Screen</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="src/main.js"></script>
