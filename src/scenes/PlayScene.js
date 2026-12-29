@@ -40,7 +40,7 @@ export class PlayScene {
     this.resumeBtn = document.getElementById('resume-btn');
     this.pauseRestartBtn = document.getElementById('pause-restart-btn');
     this.pauseTitleBtn = document.getElementById('pause-title-btn');
-    this.level = LEVEL_CONFIG.SURVIVAL;
+    this.level = LEVEL_CONFIG.TRAINING;
     this.runEnded = false;
     this.paused = false;
     this.save = new SaveSystem();
@@ -164,7 +164,7 @@ export class PlayScene {
   }
 
   setLevel(level) {
-    this.level = level ?? LEVEL_CONFIG.SURVIVAL;
+    this.level = level ?? LEVEL_CONFIG.TRAINING;
   }
 
   _restartRun() {
@@ -242,58 +242,28 @@ export class PlayScene {
       this.targets.update(dt, this.player, (target) => {
         const pts = target.points * (this.level.scoreMultiplier ?? 1);
         this.combo.registerAction(target.style.label, pts, target.x, target.y);
-        this._triggerShake(0.08, target.type === 'bonus' ? 5 : 2.8);
-        if (target.type === 'bonus') {
-          this.combo.count += 2;
-          if (this.combo.count > this.combo.bestCombo) {
-            this.combo.bestCombo = this.combo.count;
-          }
-          this.combo.multiplier = Math.min(
-            COMBO_CONFIG.MAX_MULTIPLIER,
-            1 + Math.floor((this.combo.count - 1) / COMBO_CONFIG.MULTIPLIER_STEP)
-          );
-          this.combo.tierName =
-            COMBO_CONFIG.TIER_NAMES[Math.min(5, this.combo.multiplier)] ?? 'OVERDRIVE';
-          this.combo.timer = this.combo.maxDuration + 0.8;
-          this.survival.danger = Math.max(0, this.survival.danger - 12);
-          this.shockwaves.push({
-            x: target.x,
-            y: target.y,
-            radius: 16,
-            maxRadius: 140,
-            life: 0.42,
-            maxLife: 0.42,
-            color: '#f472b6',
-          });
-        }
+        this._triggerShake(0.08, 2.8);
         this.survival.onPlayerAction(true);
       });
       this.combo.update(dt, this.player.x + this.player.width * 0.5, this.player.y);
       this.survival.update(dt, this.combo.count, this.combo.multiplier, this.player, this.arena);
 
-      // Victory check
+      // Victory check for the 4 levels
       const trainingWon =
         this.level.id === 'training' && this.combo.bestCombo >= (this.level.goalCombo ?? 10);
-      const challengeWon =
-        this.level.id === 'challenge' && this.combo.bestCombo >= (this.level.goalCombo ?? 20);
       const timedWon =
-        this.level.id !== 'training' &&
-        this.level.id !== 'challenge' &&
-        this.level.id !== 'survival' &&
-        this.survival.survivalTime >= 60;
+        this.level.id !== 'training' && this.survival.survivalTime >= 60;
 
-      if (trainingWon || challengeWon || timedWon) {
+      if (trainingWon || timedWon) {
         this.runEnded = true;
         this._saveHighScore(this.level.id);
         this.hud.showGameOver(this.combo, this.survival, {
-          eyebrow: challengeWon ? 'CHALLENGE CLEARED' : 'LEVEL COMPLETE',
+          eyebrow: 'LEVEL COMPLETE',
           title: 'VICTORY',
           accent: 'ACHIEVED',
           message: trainingWon
             ? 'You mastered basic combos! Ready for Level 2?'
-            : challengeWon
-              ? 'Overdrive Challenge cleared with a 20× combo!'
-              : 'You outlasted the arena pressure! Advance to the next level.',
+            : 'You outlasted the arena pressure! Advance to the next level.',
         });
       } else if (this.survival.isOverloaded) {
         this.runEnded = true;

@@ -114,7 +114,6 @@ export const TARGET_CONFIG = Object.freeze({
     orb: 150,
     drifter: 200,
     pulse: 275,
-    bonus: 500,
   }),
 });
 
@@ -125,7 +124,12 @@ export const LEVEL_CONFIG = Object.freeze({
     stationaryOnly: true,
     noPressure: true,
     blockersEnabled: false,
+    rotatingBlockers: false,
+    shrinkingSafeZone: false,
+    dangerBuildMultiplier: 1,
     targetLifetime: 0,
+    targetSpeedMultiplier: 1,
+    scoreMultiplier: 1,
     goalCombo: 10,
   }),
   BLOCKER_SURVIVAL: Object.freeze({
@@ -135,6 +139,9 @@ export const LEVEL_CONFIG = Object.freeze({
     noPressure: false,
     blockersEnabled: true,
     blockerCount: 3,
+    rotatingBlockers: false,
+    shrinkingSafeZone: false,
+    dangerBuildMultiplier: 1,
     targetLifetime: 6.5,
     targetSpeedMultiplier: 1,
     scoreMultiplier: 1,
@@ -167,34 +174,6 @@ export const LEVEL_CONFIG = Object.freeze({
     targetSpeedMultiplier: 1.35,
     scoreMultiplier: 2.5,
   }),
-  SURVIVAL: Object.freeze({
-    id: 'survival',
-    label: 'SURVIVAL MODE',
-    stationaryOnly: false,
-    noPressure: false,
-    blockersEnabled: false,
-    rotatingBlockers: false,
-    shrinkingSafeZone: false,
-    dangerBuildMultiplier: 1,
-    targetLifetime: 0,
-    targetSpeedMultiplier: 1,
-    scoreMultiplier: 1,
-  }),
-  CHALLENGE: Object.freeze({
-    id: 'challenge',
-    label: 'ARENA CHALLENGE: OVERDRIVE',
-    stationaryOnly: false,
-    noPressure: false,
-    blockersEnabled: true,
-    blockerCount: 4,
-    rotatingBlockers: true,
-    shrinkingSafeZone: true,
-    dangerBuildMultiplier: 1.4,
-    targetLifetime: 4.2,
-    targetSpeedMultiplier: 1.75,
-    scoreMultiplier: 3,
-    goalCombo: 20,
-  }),
 });
 
 export const LEVEL_ORDER = Object.freeze([
@@ -202,6 +181,4 @@ export const LEVEL_ORDER = Object.freeze([
   LEVEL_CONFIG.BLOCKER_SURVIVAL,
   LEVEL_CONFIG.COMBO_RUSH,
   LEVEL_CONFIG.ARENA_PRESSURE,
-  LEVEL_CONFIG.CHALLENGE,
-  LEVEL_CONFIG.SURVIVAL,
 ]);
