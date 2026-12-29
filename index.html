@@ -17,7 +17,7 @@
         <h1 id="game-title" class="game-title">COMBO <span>SURVIVAL</span></h1>
         <p class="tagline">Chain strikes. Keep the multiplier alive. Outlast the swarm.</p>
 
-        <div class="launch-actions">
+        <div class="level-grid">
           <button id="training-btn" class="btn btn-primary" type="button">
             Level 1: Training
           </button>
@@ -81,9 +81,24 @@
           <span>SCORE <strong id="score-value">0</strong></span>
           <span>BEST <strong id="best-combo-value">0</strong></span>
         </div>
+        <button id="pause-btn" class="btn btn-ghost" type="button">Pause</button>
         <button id="back-to-title-btn" class="btn btn-ghost" type="button">Title Screen</button>
       </div>
     </header>
+
+    <!-- Pause Overlay -->
+    <section id="pause-overlay" class="launch-screen" aria-labelledby="pause-title" hidden>
+      <div class="launch-card">
+        <p class="eyebrow">GAME PAUSED</p>
+        <h2 id="pause-title" class="game-title">TAKE A <span>BREATH</span></h2>
+        <p class="tagline">Press P or Escape to resume right where you left off.</p>
+        <div class="launch-actions">
+          <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
+          <button id="pause-restart-btn" class="btn btn-ghost" type="button">Restart</button>
+          <button id="pause-title-btn" class="btn btn-ghost" type="button">Title Screen</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Game Over / Arena Overload Overlay -->
     <section id="gameover-overlay" class="launch-screen" aria-labelledby="gameover-title" hidden>

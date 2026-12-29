@@ -35,8 +35,14 @@ export class PlayScene {
     this.retryBtn = document.getElementById('retry-btn');
     this.nextLevelBtn = document.getElementById('next-level-btn');
     this.gameoverTitleBtn = document.getElementById('gameover-title-btn');
+    this.pauseBtn = document.getElementById('pause-btn');
+    this.pauseOverlay = document.getElementById('pause-overlay');
+    this.resumeBtn = document.getElementById('resume-btn');
+    this.pauseRestartBtn = document.getElementById('pause-restart-btn');
+    this.pauseTitleBtn = document.getElementById('pause-title-btn');
     this.level = LEVEL_CONFIG.SURVIVAL;
     this.runEnded = false;
+    this.paused = false;
     this.save = new SaveSystem();
     this.highScore = this.save.getHighScore();
 
@@ -89,9 +95,15 @@ export class PlayScene {
     this._handleBackClick = () => this.onExitToTitle?.();
     this._handleRetryClick = () => this._restartRun();
     this._handleNextLevelClick = () => this._advanceLevel();
+    this._handlePauseToggle = () => this._togglePause();
     this._handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        this.onExitToTitle?.();
+      if (event.key === 'Escape' || event.code === 'KeyP') {
+        if (!this.runEnded) {
+          event.preventDefault();
+          this._togglePause();
+        } else if (event.key === 'Escape') {
+          this.onExitToTitle?.();
+        }
       } else if (event.code === 'KeyR') {
         event.preventDefault();
         this._restartRun();
@@ -110,6 +122,10 @@ export class PlayScene {
     this._restartRun();
     this.input.attach();
     this.backButton.addEventListener('click', this._handleBackClick);
+    this.pauseBtn?.addEventListener('click', this._handlePauseToggle);
+    this.resumeBtn?.addEventListener('click', this._handlePauseToggle);
+    this.pauseRestartBtn?.addEventListener('click', this._handleRetryClick);
+    this.pauseTitleBtn?.addEventListener('click', this._handleBackClick);
     this.retryBtn?.addEventListener('click', this._handleRetryClick);
     this.nextLevelBtn?.addEventListener('click', this._handleNextLevelClick);
     this.gameoverTitleBtn?.addEventListener('click', this._handleBackClick);
@@ -118,12 +134,23 @@ export class PlayScene {
 
   onExit() {
     this.hud.hide();
+    if (this.pauseOverlay) this.pauseOverlay.hidden = true;
     this.input.detach();
     this.backButton.removeEventListener('click', this._handleBackClick);
+    this.pauseBtn?.removeEventListener('click', this._handlePauseToggle);
+    this.resumeBtn?.removeEventListener('click', this._handlePauseToggle);
+    this.pauseRestartBtn?.removeEventListener('click', this._handleRetryClick);
+    this.pauseTitleBtn?.removeEventListener('click', this._handleBackClick);
     this.retryBtn?.removeEventListener('click', this._handleRetryClick);
     this.nextLevelBtn?.removeEventListener('click', this._handleNextLevelClick);
     this.gameoverTitleBtn?.removeEventListener('click', this._handleBackClick);
     window.removeEventListener('keydown', this._handleKeyDown);
+  }
+
+  _togglePause() {
+    if (this.runEnded) return;
+    this.paused = !this.paused;
+    if (this.pauseOverlay) this.pauseOverlay.hidden = !this.paused;
   }
 
   _advanceLevel() {
@@ -139,6 +166,8 @@ export class PlayScene {
 
   _restartRun() {
     this.runEnded = false;
+    this.paused = false;
+    if (this.pauseOverlay) this.pauseOverlay.hidden = true;
     this.shockwaves = [];
     this.rewardFlash = 0;
     this.combo.reset();
@@ -179,6 +208,7 @@ export class PlayScene {
    * @param {number} dt
    */
   update(dt) {
+    if (this.paused) return;
     this.input.update(dt);
     this.arena.update(dt);
 
