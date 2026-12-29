@@ -41,9 +41,23 @@ export class HudSystem {
   /**
    * @param {import('../systems/ComboSystem.js').ComboSystem} combo
    * @param {import('../systems/SurvivalSystem.js').SurvivalSystem} survival
+   * @param {{ eyebrow?: string, title?: string, accent?: string, message?: string }} [meta]
    */
-  showGameOver(combo, survival) {
+  showGameOver(combo, survival, meta = {}) {
     if (!this.gameOverOverlay) return;
+    const eyebrowEl = this.gameOverOverlay.querySelector('.eyebrow');
+    const titleEl = document.getElementById('gameover-title');
+    const msgEl = this.gameOverOverlay.querySelector('.tagline');
+
+    if (eyebrowEl) eyebrowEl.textContent = meta.eyebrow ?? 'ARENA OVERLOADED';
+    if (titleEl) {
+      titleEl.innerHTML = `${meta.title ?? 'RUN'} <span>${meta.accent ?? 'ENDED'}</span>`;
+    }
+    if (msgEl) {
+      msgEl.textContent =
+        meta.message ?? 'Keep chaining actions to drain arena danger before it hits 100%.';
+    }
+
     this.finalTimeEl.textContent = survival.getFormattedTime();
     this.finalScoreEl.textContent = combo.score.toLocaleString();
     this.finalBestEl.textContent = String(combo.bestCombo);

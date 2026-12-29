@@ -35,6 +35,7 @@ export class PlayScene {
     this.nextLevelBtn = document.getElementById('next-level-btn');
     this.gameoverTitleBtn = document.getElementById('gameover-title-btn');
     this.level = LEVEL_CONFIG.SURVIVAL;
+    this.runEnded = false;
     this.highScore = Number(localStorage.getItem('comboSurvivalHighScore') || 0);
 
     this.input = new Input();
@@ -67,8 +68,11 @@ export class PlayScene {
     this._handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         this.onExitToTitle?.();
+      } else if (event.code === 'KeyR') {
+        event.preventDefault();
+        this._restartRun();
       } else if (
-        this.survival.isOverloaded &&
+        this.runEnded &&
         (event.key === 'Enter' || event.key === ' ')
       ) {
         event.preventDefault();
@@ -110,6 +114,7 @@ export class PlayScene {
   }
 
   _restartRun() {
+    this.runEnded = false;
     this.combo.reset();
     this.survival.reset({
       noPressure: this.level.noPressure,
@@ -141,7 +146,7 @@ export class PlayScene {
     this.input.update(dt);
     this.arena.update(dt);
 
-    if (!this.survival.isOverloaded) {
+    if (!this.runEnded) {
       this.player.update(dt, this.input);
       const speedScale = 1 + Math.min(0.6, (this.survival.pressureLevel - 1) * 0.1);
       this.blockers.update(dt, this.player, () => {
@@ -164,16 +169,45 @@ export class PlayScene {
       this.combo.update(dt, this.player.x + this.player.width * 0.5, this.player.y);
       this.survival.update(dt, this.combo.count, this.combo.multiplier, this.player, this.arena);
 
-      if (this.survival.isOverloaded) {
-        if (this.combo.score > this.highScore) {
-          this.highScore = this.combo.score;
-          localStorage.setItem('comboSurvivalHighScore', String(this.highScore));
-        }
-        this.hud.showGameOver(this.combo, this.survival);
+      // Victory check
+      const trainingWon =
+        this.level.id === 'training' && this.combo.bestCombo >= (this.level.goalCombo ?? 10);
+      const timedWon =
+        this.level.id !== 'training' &&
+        this.level.id !== 'survival' &&
+        this.survival.survivalTime >= 60;
+
+      if (trainingWon || timedWon) {
+        this.runEnded = true;
+        this._saveHighScore();
+        this.hud.showGameOver(this.combo, this.survival, {
+          eyebrow: 'LEVEL COMPLETE',
+          title: 'VICTORY',
+          accent: 'ACHIEVED',
+          message: trainingWon
+            ? 'You mastered basic combos! Ready for Level 2?'
+            : 'You outlasted the arena pressure! Advance to the next level.',
+        });
+      } else if (this.survival.isOverloaded) {
+        this.runEnded = true;
+        this._saveHighScore();
+        this.hud.showGameOver(this.combo, this.survival, {
+          eyebrow: this.combo.breakFlash > 0 ? 'COMBO FAILURE' : 'ARENA OVERLOADED',
+          title: 'GAME',
+          accent: 'OVER',
+          message: 'Press R or click Retry Run for an instant restart.',
+        });
       }
     }
 
     this.hud.sync(this.combo, this.survival);
+  }
+
+  _saveHighScore() {
+    if (this.combo.score > this.highScore) {
+      this.highScore = this.combo.score;
+      localStorage.setItem('comboSurvivalHighScore', String(this.highScore));
+    }
   }
 
   /**
