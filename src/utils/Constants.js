@@ -172,8 +172,19 @@ export const LEVEL_CONFIG = Object.freeze({
     stationaryOnly: false,
     noPressure: false,
     blockersEnabled: false,
+    rotatingBlockers: false,
+    shrinkingSafeZone: false,
+    dangerBuildMultiplier: 1,
     targetLifetime: 0,
     targetSpeedMultiplier: 1,
     scoreMultiplier: 1,
   }),
 });
+
+export const LEVEL_ORDER = Object.freeze([
+  LEVEL_CONFIG.TRAINING,
+  LEVEL_CONFIG.BLOCKER_SURVIVAL,
+  LEVEL_CONFIG.COMBO_RUSH,
+  LEVEL_CONFIG.ARENA_PRESSURE,
+  LEVEL_CONFIG.SURVIVAL,
+]);

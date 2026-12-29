@@ -5,7 +5,7 @@ import { ComboSystem } from '../systems/ComboSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 import { TargetSystem } from '../systems/TargetSystem.js';
 import { HudSystem } from '../ui/HudSystem.js';
-import { COMBO_CONFIG, LEVEL_CONFIG } from '../utils/Constants.js';
+import { COMBO_CONFIG, LEVEL_CONFIG, LEVEL_ORDER } from '../utils/Constants.js';
 import { Arena } from '../world/Arena.js';
 
 const ACTION_LABELS = Object.freeze({
@@ -32,8 +32,10 @@ export class PlayScene {
     this.hud = new HudSystem();
     this.modePillEl = document.getElementById('mode-pill');
     this.retryBtn = document.getElementById('retry-btn');
+    this.nextLevelBtn = document.getElementById('next-level-btn');
     this.gameoverTitleBtn = document.getElementById('gameover-title-btn');
     this.level = LEVEL_CONFIG.SURVIVAL;
+    this.highScore = Number(localStorage.getItem('comboSurvivalHighScore') || 0);
 
     this.input = new Input();
     this.arena = new Arena();
@@ -61,6 +63,7 @@ export class PlayScene {
 
     this._handleBackClick = () => this.onExitToTitle?.();
     this._handleRetryClick = () => this._restartRun();
+    this._handleNextLevelClick = () => this._advanceLevel();
     this._handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         this.onExitToTitle?.();
@@ -80,6 +83,7 @@ export class PlayScene {
     this.input.attach();
     this.backButton.addEventListener('click', this._handleBackClick);
     this.retryBtn?.addEventListener('click', this._handleRetryClick);
+    this.nextLevelBtn?.addEventListener('click', this._handleNextLevelClick);
     this.gameoverTitleBtn?.addEventListener('click', this._handleBackClick);
     window.addEventListener('keydown', this._handleKeyDown);
   }
@@ -89,8 +93,16 @@ export class PlayScene {
     this.input.detach();
     this.backButton.removeEventListener('click', this._handleBackClick);
     this.retryBtn?.removeEventListener('click', this._handleRetryClick);
+    this.nextLevelBtn?.removeEventListener('click', this._handleNextLevelClick);
     this.gameoverTitleBtn?.removeEventListener('click', this._handleBackClick);
     window.removeEventListener('keydown', this._handleKeyDown);
+  }
+
+  _advanceLevel() {
+    const idx = LEVEL_ORDER.findIndex((l) => l.id === this.level.id);
+    const next = LEVEL_ORDER[(idx + 1) % LEVEL_ORDER.length];
+    this.setLevel(next);
+    this._restartRun();
   }
 
   setLevel(level) {
@@ -131,6 +143,7 @@ export class PlayScene {
 
     if (!this.survival.isOverloaded) {
       this.player.update(dt, this.input);
+      const speedScale = 1 + Math.min(0.6, (this.survival.pressureLevel - 1) * 0.1);
       this.blockers.update(dt, this.player, () => {
         this.survival.danger = Math.min(100, this.survival.danger + 14);
         this.combo.popups.push({
@@ -142,7 +155,7 @@ export class PlayScene {
           maxLife: 0.85,
           isBreak: true,
         });
-      });
+      }, speedScale);
       this.targets.update(dt, this.player, (target) => {
         const pts = target.points * (this.level.scoreMultiplier ?? 1);
         this.combo.registerAction(target.style.label, pts, target.x, target.y);
@@ -152,6 +165,10 @@ export class PlayScene {
       this.survival.update(dt, this.combo.count, this.combo.multiplier, this.player, this.arena);
 
       if (this.survival.isOverloaded) {
+        if (this.combo.score > this.highScore) {
+          this.highScore = this.combo.score;
+          localStorage.setItem('comboSurvivalHighScore', String(this.highScore));
+        }
         this.hud.showGameOver(this.combo, this.survival);
       }
     }

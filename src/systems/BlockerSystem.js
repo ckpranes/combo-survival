@@ -54,8 +54,9 @@ export class BlockerSystem {
    * @param {number} dt
    * @param {import('../entities/Player.js').Player} player
    * @param {() => void} onHit
+   * @param {number} [speedScale=1]
    */
-  update(dt, player, onHit) {
+  update(dt, player, onHit, speedScale = 1) {
     if (!this.enabled) return;
 
     this.elapsed += dt;
@@ -66,8 +67,8 @@ export class BlockerSystem {
     const bounds = this.arena.getBounds();
 
     for (const b of this.blockers) {
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
+      b.x += b.vx * speedScale * dt;
+      b.y += b.vy * speedScale * dt;
 
       if (b.x < bounds.left + 12) {
         b.x = bounds.left + 12;
@@ -99,7 +100,7 @@ export class BlockerSystem {
     const px = player.x + player.width * 0.5;
     const py = player.y + player.height * 0.5;
     for (const r of this.rotators) {
-      r.angle += r.speed * dt;
+      r.angle += r.speed * speedScale * dt;
       if (this.hitCooldown <= 0 && player.dashTimer <= 0) {
         const dx = Math.cos(r.angle) * r.length;
         const dy = Math.sin(r.angle) * r.length;
