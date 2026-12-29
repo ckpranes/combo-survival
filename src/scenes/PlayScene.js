@@ -223,21 +223,26 @@ export class PlayScene {
       // Victory check
       const trainingWon =
         this.level.id === 'training' && this.combo.bestCombo >= (this.level.goalCombo ?? 10);
+      const challengeWon =
+        this.level.id === 'challenge' && this.combo.bestCombo >= (this.level.goalCombo ?? 20);
       const timedWon =
         this.level.id !== 'training' &&
+        this.level.id !== 'challenge' &&
         this.level.id !== 'survival' &&
         this.survival.survivalTime >= 60;
 
-      if (trainingWon || timedWon) {
+      if (trainingWon || challengeWon || timedWon) {
         this.runEnded = true;
         this._saveHighScore();
         this.hud.showGameOver(this.combo, this.survival, {
-          eyebrow: 'LEVEL COMPLETE',
+          eyebrow: challengeWon ? 'CHALLENGE CLEARED' : 'LEVEL COMPLETE',
           title: 'VICTORY',
           accent: 'ACHIEVED',
           message: trainingWon
             ? 'You mastered basic combos! Ready for Level 2?'
-            : 'You outlasted the arena pressure! Advance to the next level.',
+            : challengeWon
+              ? 'Overdrive Challenge cleared with a 20× combo!'
+              : 'You outlasted the arena pressure! Advance to the next level.',
         });
       } else if (this.survival.isOverloaded) {
         this.runEnded = true;

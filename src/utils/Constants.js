@@ -180,6 +180,21 @@ export const LEVEL_CONFIG = Object.freeze({
     targetSpeedMultiplier: 1,
     scoreMultiplier: 1,
   }),
+  CHALLENGE: Object.freeze({
+    id: 'challenge',
+    label: 'ARENA CHALLENGE: OVERDRIVE',
+    stationaryOnly: false,
+    noPressure: false,
+    blockersEnabled: true,
+    blockerCount: 4,
+    rotatingBlockers: true,
+    shrinkingSafeZone: true,
+    dangerBuildMultiplier: 1.4,
+    targetLifetime: 4.2,
+    targetSpeedMultiplier: 1.75,
+    scoreMultiplier: 3,
+    goalCombo: 20,
+  }),
 });
 
 export const LEVEL_ORDER = Object.freeze([
@@ -187,5 +202,6 @@ export const LEVEL_ORDER = Object.freeze([
   LEVEL_CONFIG.BLOCKER_SURVIVAL,
   LEVEL_CONFIG.COMBO_RUSH,
   LEVEL_CONFIG.ARENA_PRESSURE,
+  LEVEL_CONFIG.CHALLENGE,
   LEVEL_CONFIG.SURVIVAL,
 ]);
