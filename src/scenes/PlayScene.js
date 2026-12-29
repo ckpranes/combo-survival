@@ -171,6 +171,9 @@ export class PlayScene {
     this.runEnded = false;
     this.paused = false;
     if (this.pauseOverlay) this.pauseOverlay.hidden = true;
+    this.input.jumpPressedBuffer = 0;
+    this.input.dashPressedBuffer = 0;
+    this.input.strikePressedBuffer = 0;
     this.shockwaves = [];
     this.rewardFlash = 0;
     this.shakeTime = 0;
@@ -245,6 +248,12 @@ export class PlayScene {
           if (this.combo.count > this.combo.bestCombo) {
             this.combo.bestCombo = this.combo.count;
           }
+          this.combo.multiplier = Math.min(
+            COMBO_CONFIG.MAX_MULTIPLIER,
+            1 + Math.floor((this.combo.count - 1) / COMBO_CONFIG.MULTIPLIER_STEP)
+          );
+          this.combo.tierName =
+            COMBO_CONFIG.TIER_NAMES[Math.min(5, this.combo.multiplier)] ?? 'OVERDRIVE';
           this.combo.timer = this.combo.maxDuration + 0.8;
           this.survival.danger = Math.max(0, this.survival.danger - 12);
           this.shockwaves.push({
