@@ -135,6 +135,19 @@ export const LEVEL_CONFIG = Object.freeze({
     blockersEnabled: true,
     blockerCount: 3,
     targetLifetime: 6.5,
+    targetSpeedMultiplier: 1,
+    scoreMultiplier: 1,
+  }),
+  COMBO_RUSH: Object.freeze({
+    id: 'rush',
+    label: 'LEVEL 3: COMBO RUSH',
+    stationaryOnly: false,
+    noPressure: false,
+    blockersEnabled: true,
+    blockerCount: 5,
+    targetLifetime: 4.8,
+    targetSpeedMultiplier: 1.55,
+    scoreMultiplier: 2,
   }),
   SURVIVAL: Object.freeze({
     id: 'survival',
@@ -143,5 +156,7 @@ export const LEVEL_CONFIG = Object.freeze({
     noPressure: false,
     blockersEnabled: false,
     targetLifetime: 0,
+    targetSpeedMultiplier: 1,
+    scoreMultiplier: 1,
   }),
 });

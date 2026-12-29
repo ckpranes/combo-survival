@@ -30,6 +30,8 @@ export class BlockerSystem {
       { x: 240, y: 440, w: 96, h: 18, vx: 175, vy: 0 },
       { x: 860, y: 310, w: 96, h: 18, vx: -195, vy: 0 },
       { x: 630, y: 180, w: 20, h: 86, vx: 0, vy: 155 },
+      { x: 400, y: 560, w: 84, h: 16, vx: 230, vy: 0 },
+      { x: 980, y: 200, w: 20, h: 78, vx: 0, vy: -210 },
     ];
 
     for (let i = 0; i < Math.min(count, presets.length); i++) {

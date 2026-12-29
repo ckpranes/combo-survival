@@ -52,7 +52,7 @@ export class PlayScene {
       onAction: (type, x, y) => {
         if (this.survival.isOverloaded) return;
         const label = ACTION_LABELS[type] ?? type;
-        const pts = COMBO_CONFIG.POINTS[type] ?? 50;
+        const pts = (COMBO_CONFIG.POINTS[type] ?? 50) * (this.level.scoreMultiplier ?? 1);
         const wasChain = this.combo.count > 0 && this.combo.lastAction !== label;
         this.combo.registerAction(label, pts, x, y);
         this.survival.onPlayerAction(wasChain);
@@ -104,6 +104,7 @@ export class PlayScene {
     this.targets.reset(this.player, {
       stationaryOnly: this.level.stationaryOnly,
       targetLifetime: this.level.targetLifetime,
+      speedMultiplier: this.level.targetSpeedMultiplier ?? 1,
     });
     this.blockers.reset({
       enabled: this.level.blockersEnabled,
@@ -138,7 +139,8 @@ export class PlayScene {
         });
       });
       this.targets.update(dt, this.player, (target) => {
-        this.combo.registerAction(target.style.label, target.points, target.x, target.y);
+        const pts = target.points * (this.level.scoreMultiplier ?? 1);
+        this.combo.registerAction(target.style.label, pts, target.x, target.y);
         this.survival.onPlayerAction(true);
       });
       this.combo.update(dt, this.player.x + this.player.width * 0.5, this.player.y);

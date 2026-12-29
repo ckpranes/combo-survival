@@ -22,12 +22,13 @@ export class TargetSystem {
     this.nextId = 1;
     this.stationaryOnly = false;
     this.targetLifetime = 0;
+    this.speedMultiplier = 1;
   }
 
   /**
    * Clears targets and seeds initial targets inside the arena.
    * @param {import('../entities/Player.js').Player} player
-   * @param {{ stationaryOnly?: boolean, targetLifetime?: number }} [options]
+   * @param {{ stationaryOnly?: boolean, targetLifetime?: number, speedMultiplier?: number }} [options]
    */
   reset(player, options = {}) {
     this.targets = [];
@@ -36,6 +37,7 @@ export class TargetSystem {
     this.elapsed = 0;
     this.stationaryOnly = Boolean(options.stationaryOnly);
     this.targetLifetime = options.targetLifetime ?? 0;
+    this.speedMultiplier = options.speedMultiplier ?? 1;
     for (let i = 0; i < TARGET_CONFIG.INITIAL_COUNT; i++) {
       this._spawnTarget(player);
     }
@@ -223,11 +225,11 @@ export class TargetSystem {
     let vx = 0;
     let vy = 0;
     if (type === 'drifter') {
-      vx = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 60);
-      vy = (Math.random() - 0.5) * 40;
+      vx = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 60) * this.speedMultiplier;
+      vy = (Math.random() - 0.5) * 40 * this.speedMultiplier;
     } else if (type === 'pulse') {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 135 + Math.random() * 65;
+      const speed = (135 + Math.random() * 65) * this.speedMultiplier;
       vx = Math.cos(angle) * speed;
       vy = Math.sin(angle) * speed;
     }

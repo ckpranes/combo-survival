@@ -9,6 +9,7 @@ function bootstrap() {
   const launchOverlay = document.getElementById('launch-screen');
   const trainingButton = document.getElementById('training-btn');
   const blockerButton = document.getElementById('blocker-btn');
+  const rushButton = document.getElementById('rush-btn');
   const startButton = document.getElementById('start-btn');
   const backToTitleButton = document.getElementById('back-to-title-btn');
 
@@ -28,6 +29,7 @@ function bootstrap() {
 
   trainingButton?.addEventListener('click', () => startLevel(LEVEL_CONFIG.TRAINING));
   blockerButton?.addEventListener('click', () => startLevel(LEVEL_CONFIG.BLOCKER_SURVIVAL));
+  rushButton?.addEventListener('click', () => startLevel(LEVEL_CONFIG.COMBO_RUSH));
 
   const launchScene = new LaunchScreen({
     overlayElement: launchOverlay,
