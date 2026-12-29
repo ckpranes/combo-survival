@@ -7,9 +7,11 @@ import { COLORS, PLAYER_CONFIG } from '../utils/Constants.js';
 export class Player {
   /**
    * @param {import('../world/Arena.js').Arena} arena
+   * @param {{ onAction?: (type: string, x: number, y: number) => void }} [options]
    */
-  constructor(arena) {
+  constructor(arena, options = {}) {
     this.arena = arena;
+    this.onAction = options.onAction ?? null;
     this.width = PLAYER_CONFIG.WIDTH;
     this.height = PLAYER_CONFIG.HEIGHT;
 
@@ -26,6 +28,8 @@ export class Player {
     this.dashTimer = 0;
     this.dashCooldown = 0;
     this.dashDir = 1;
+    this.strikeTimer = 0;
+    this.strikeCooldown = 0;
 
     this.animState = 'idle';
     this.animTime = 0;
@@ -56,6 +60,8 @@ export class Player {
     this.dashTimer = 0;
     this.dashCooldown = 0;
     this.dashDir = 1;
+    this.strikeTimer = 0;
+    this.strikeCooldown = 0;
     this.animState = 'idle';
     this.animTime = 0;
     this.scaleX = 1;
@@ -77,11 +83,27 @@ export class Player {
     if (this.dashCooldown > 0) {
       this.dashCooldown = Math.max(0, this.dashCooldown - dt);
     }
+    if (this.strikeTimer > 0) {
+      this.strikeTimer = Math.max(0, this.strikeTimer - dt);
+    }
+    if (this.strikeCooldown > 0) {
+      this.strikeCooldown = Math.max(0, this.strikeCooldown - dt);
+    }
     if (this.dropThroughTimer > 0) {
       this.dropThroughTimer = Math.max(0, this.dropThroughTimer - dt);
     }
 
     const axis = input.getHorizontalAxis();
+
+    // Trigger strike slash action
+    if (input.isStrikeBuffered() && this.strikeCooldown <= 0) {
+      input.consumeStrike();
+      this.strikeTimer = PLAYER_CONFIG.STRIKE_DURATION;
+      this.strikeCooldown = PLAYER_CONFIG.STRIKE_COOLDOWN;
+      this.scaleX = 1.18;
+      this.scaleY = 0.9;
+      this._emitAction('STRIKE');
+    }
 
     // Trigger responsive dash
     if (input.isDashBuffered() && this.dashCooldown <= 0 && this.dashTimer <= 0) {
@@ -95,6 +117,7 @@ export class Player {
       this.scaleX = 1.32;
       this.scaleY = 0.74;
       this._spawnDust(8, 1.4);
+      this._emitAction('DASH');
     }
 
     if (this.dashTimer > 0) {
@@ -149,6 +172,7 @@ export class Player {
           this.scaleX = 0.78;
           this.scaleY = 1.24;
           this._spawnDust(6, 1.3);
+          this._emitAction('JUMP');
         } else if (this.airJumpsLeft > 0) {
           this.vy = PLAYER_CONFIG.DOUBLE_JUMP_VELOCITY;
           this.airJumpsLeft -= 1;
@@ -156,6 +180,7 @@ export class Player {
           this.scaleX = 0.8;
           this.scaleY = 1.2;
           this._spawnDust(8, 1.15);
+          this._emitAction('DOUBLE_JUMP');
         }
       }
 
@@ -326,6 +351,41 @@ export class Player {
     ctx.fillStyle = '#425285';
     this._drawLimb(ctx, 5, -34, 6, 15, -stride * 0.5 - (isJump ? 1.05 : isFall ? -0.6 : 0.1));
 
+    ctx.restore();
+
+    if (this.strikeTimer > 0) {
+      this._renderStrikeArc(ctx);
+    }
+  }
+
+  _emitAction(type) {
+    if (this.onAction) {
+      this.onAction(type, this.x + this.width * 0.5, this.y);
+    }
+  }
+
+  _renderStrikeArc(ctx) {
+    const progress = 1 - this.strikeTimer / PLAYER_CONFIG.STRIKE_DURATION;
+    const cx = this.x + this.width * 0.5 + this.facing * 24;
+    const cy = this.y + this.height * 0.45;
+    const radius = 34 + progress * 14;
+    const alpha = Math.max(0, 1 - progress);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(this.facing, 1);
+    ctx.strokeStyle = `rgba(255, 184, 48, ${alpha})`;
+    ctx.lineWidth = 8 * alpha + 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, -Math.PI * 0.58, Math.PI * 0.42);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(255, 94, 58, ${alpha * 0.85})`;
+    ctx.lineWidth = 4 * alpha + 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius - 8, -Math.PI * 0.5, Math.PI * 0.36);
+    ctx.stroke();
     ctx.restore();
   }
 

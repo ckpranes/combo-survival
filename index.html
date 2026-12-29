@@ -24,19 +24,39 @@
         </div>
 
         <div class="controls-hint" aria-label="Controls">
-          <span><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> Move</span>
-          <span><kbd>Space</kbd> / <kbd>W</kbd> Jump ×2</span>
+          <span><kbd>A</kbd>/<kbd>D</kbd> Move</span>
+          <span><kbd>Space</kbd>/<kbd>W</kbd> Jump ×2</span>
           <span><kbd>Shift</kbd> Dash</span>
-          <span><kbd>S</kbd> / <kbd>↓</kbd> Drop</span>
-          <span><kbd>Esc</kbd> Title</span>
+          <span><kbd>J</kbd>/<kbd>Click</kbd> Strike</span>
+          <span><kbd>S</kbd>/<kbd>↓</kbd> Drop</span>
         </div>
       </div>
     </section>
 
-    <!-- Minimal HUD placeholder for active gameplay state -->
+    <!-- Active Gameplay HUD -->
     <header id="hud-overlay" class="hud-overlay" hidden>
-      <div class="hud-pill">PHASE 4: PLAYER CONTROLS</div>
-      <button id="back-to-title-btn" class="btn btn-ghost" type="button">Title Screen</button>
+      <div class="hud-left">
+        <div class="hud-pill">PHASE 5: COMBO SYSTEM</div>
+        <div class="combo-panel" aria-live="polite">
+          <div class="combo-header">
+            <span id="combo-count" class="combo-count">0</span>
+            <span class="combo-label">COMBO</span>
+            <span id="combo-multiplier" class="combo-mult">1x</span>
+          </div>
+          <div class="combo-bar">
+            <div id="combo-bar-fill" class="combo-bar-fill"></div>
+          </div>
+          <div id="combo-chain" class="combo-chain">Chain Jump / Dash / Strike</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stats-pill">
+          <span>SCORE <strong id="score-value">0</strong></span>
+          <span>BEST <strong id="best-combo-value">0</strong></span>
+        </div>
+        <button id="back-to-title-btn" class="btn btn-ghost" type="button">Title Screen</button>
+      </div>
     </header>
   </main>
 

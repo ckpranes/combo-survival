@@ -56,4 +56,21 @@ export const PLAYER_CONFIG = Object.freeze({
   DASH_DURATION: 0.15,
   DASH_COOLDOWN: 0.55,
   DASH_BUFFER: 0.1,
+  STRIKE_DURATION: 0.18,
+  STRIKE_COOLDOWN: 0.24,
+  STRIKE_BUFFER: 0.1,
+});
+
+export const COMBO_CONFIG = Object.freeze({
+  DECAY_DURATION: 2.8,
+  CHAIN_TIME_BONUS: 0.25,
+  MAX_HISTORY: 4,
+  MULTIPLIER_STEP: 5,
+  MAX_MULTIPLIER: 8,
+  POINTS: Object.freeze({
+    JUMP: 40,
+    DOUBLE_JUMP: 80,
+    DASH: 75,
+    STRIKE: 100,
+  }),
 });

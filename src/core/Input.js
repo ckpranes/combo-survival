@@ -10,6 +10,7 @@ export class Input {
     this.horizontalOrder = [];
     this.jumpPressedBuffer = 0;
     this.dashPressedBuffer = 0;
+    this.strikePressedBuffer = 0;
 
     this._onKeyDown = (event) => {
       const code = event.code;
@@ -35,6 +36,9 @@ export class Input {
         ) {
           this.dashPressedBuffer = PLAYER_CONFIG.DASH_BUFFER;
         }
+        if (code === 'KeyJ' || code === 'KeyZ' || code === 'KeyF') {
+          this.strikePressedBuffer = PLAYER_CONFIG.STRIKE_BUFFER;
+        }
         if (this._isLeftCode(code) || this._isRightCode(code)) {
           this.horizontalOrder = this.horizontalOrder.filter((k) => k !== code);
           this.horizontalOrder.push(code);
@@ -42,6 +46,12 @@ export class Input {
       }
 
       this.keys.add(code);
+    };
+
+    this._onMouseDown = (event) => {
+      if (event.button === 0 && event.target.tagName !== 'BUTTON') {
+        this.strikePressedBuffer = PLAYER_CONFIG.STRIKE_BUFFER;
+      }
     };
 
     this._onKeyUp = (event) => {
@@ -63,17 +73,20 @@ export class Input {
   attach() {
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup', this._onKeyUp);
+    window.addEventListener('mousedown', this._onMouseDown);
     window.addEventListener('blur', this._onBlur);
   }
 
   detach() {
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);
+    window.removeEventListener('mousedown', this._onMouseDown);
     window.removeEventListener('blur', this._onBlur);
     this.keys.clear();
     this.horizontalOrder = [];
     this.jumpPressedBuffer = 0;
     this.dashPressedBuffer = 0;
+    this.strikePressedBuffer = 0;
   }
 
   update(dt) {
@@ -82,6 +95,9 @@ export class Input {
     }
     if (this.dashPressedBuffer > 0) {
       this.dashPressedBuffer = Math.max(0, this.dashPressedBuffer - dt);
+    }
+    if (this.strikePressedBuffer > 0) {
+      this.strikePressedBuffer = Math.max(0, this.strikePressedBuffer - dt);
     }
   }
 
@@ -120,6 +136,14 @@ export class Input {
 
   consumeDash() {
     this.dashPressedBuffer = 0;
+  }
+
+  isStrikeBuffered() {
+    return this.strikePressedBuffer > 0;
+  }
+
+  consumeStrike() {
+    this.strikePressedBuffer = 0;
   }
 
   _isLeftCode(code) {
