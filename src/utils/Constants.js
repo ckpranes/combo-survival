@@ -114,6 +114,7 @@ export const TARGET_CONFIG = Object.freeze({
     orb: 150,
     drifter: 200,
     pulse: 275,
+    bonus: 500,
   }),
 });
 

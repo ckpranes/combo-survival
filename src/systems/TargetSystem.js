@@ -4,6 +4,7 @@ const TARGET_STYLES = Object.freeze({
   orb: { color: COLORS.ACCENT_CYAN, core: '#e0f2fe', label: 'TARGET HIT' },
   drifter: { color: COLORS.ACCENT_SECONDARY, core: '#fef3c7', label: 'DRIFTER HIT' },
   pulse: { color: COLORS.ACCENT_PRIMARY, core: '#ffe4e6', label: 'PULSE HIT' },
+  bonus: { color: '#f472b6', core: '#fef08a', label: 'BONUS TARGET!' },
 });
 
 /**
@@ -203,7 +204,15 @@ export class TargetSystem {
     let type = 'orb';
     if (!this.stationaryOnly) {
       const roll = Math.random();
-      type = roll < 0.5 ? types[0] : roll < 0.82 ? types[1] : types[2];
+      if (roll < 0.14) {
+        type = 'bonus';
+      } else if (roll < 0.52) {
+        type = types[0];
+      } else if (roll < 0.82) {
+        type = types[1];
+      } else {
+        type = types[2];
+      }
     }
 
     const radius =
@@ -227,9 +236,9 @@ export class TargetSystem {
     if (type === 'drifter') {
       vx = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 60) * this.speedMultiplier;
       vy = (Math.random() - 0.5) * 40 * this.speedMultiplier;
-    } else if (type === 'pulse') {
+    } else if (type === 'pulse' || type === 'bonus') {
       const angle = Math.random() * Math.PI * 2;
-      const speed = (135 + Math.random() * 65) * this.speedMultiplier;
+      const speed = (type === 'bonus' ? 115 : 135 + Math.random() * 65) * this.speedMultiplier;
       vx = Math.cos(angle) * speed;
       vy = Math.sin(angle) * speed;
     }
