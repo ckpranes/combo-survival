@@ -21,12 +21,13 @@ export class TargetSystem {
     this.elapsed = 0;
     this.nextId = 1;
     this.stationaryOnly = false;
+    this.targetLifetime = 0;
   }
 
   /**
    * Clears targets and seeds initial targets inside the arena.
    * @param {import('../entities/Player.js').Player} player
-   * @param {{ stationaryOnly?: boolean }} [options]
+   * @param {{ stationaryOnly?: boolean, targetLifetime?: number }} [options]
    */
   reset(player, options = {}) {
     this.targets = [];
@@ -34,6 +35,7 @@ export class TargetSystem {
     this.spawnTimer = 0.6;
     this.elapsed = 0;
     this.stationaryOnly = Boolean(options.stationaryOnly);
+    this.targetLifetime = options.targetLifetime ?? 0;
     for (let i = 0; i < TARGET_CONFIG.INITIAL_COUNT; i++) {
       this._spawnTarget(player);
     }
@@ -68,6 +70,12 @@ export class TargetSystem {
       const t = this.targets[i];
       t.age += dt;
       t.spawnScale = Math.min(1, t.age * 5);
+
+      // Remove expired timed targets
+      if (this.targetLifetime > 0 && t.age >= this.targetLifetime) {
+        this.targets.splice(i, 1);
+        continue;
+      }
 
       t.x += t.vx * dt;
       t.y += t.vy * dt + Math.sin(t.age * t.bobSpeed + t.bobOffset) * t.bobAmp * dt;
@@ -130,6 +138,17 @@ export class TargetSystem {
       ctx.beginPath();
       ctx.arc(0, 0, r * 1.38 * pulse, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Countdown timing ring when targetLifetime is enabled
+      if (this.targetLifetime > 0) {
+        const remaining = Math.max(0, 1 - t.age / this.targetLifetime);
+        ctx.strokeStyle = remaining < 0.3 ? '#ff5e5e' : '#ffb830';
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.6, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * remaining);
+        ctx.stroke();
+      }
 
       // Solid energy shell
       ctx.globalAlpha = 1;

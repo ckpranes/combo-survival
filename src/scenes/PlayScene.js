@@ -1,5 +1,6 @@
 import { Input } from '../core/Input.js';
 import { Player } from '../entities/Player.js';
+import { BlockerSystem } from '../systems/BlockerSystem.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 import { TargetSystem } from '../systems/TargetSystem.js';
@@ -46,6 +47,7 @@ export class PlayScene {
       },
     });
     this.targets = new TargetSystem(this.arena);
+    this.blockers = new BlockerSystem(this.arena);
     this.player = new Player(this.arena, {
       onAction: (type, x, y) => {
         if (this.survival.isOverloaded) return;
@@ -99,7 +101,14 @@ export class PlayScene {
     this.combo.reset();
     this.survival.reset({ noPressure: this.level.noPressure });
     this.player.reset();
-    this.targets.reset(this.player, { stationaryOnly: this.level.stationaryOnly });
+    this.targets.reset(this.player, {
+      stationaryOnly: this.level.stationaryOnly,
+      targetLifetime: this.level.targetLifetime,
+    });
+    this.blockers.reset({
+      enabled: this.level.blockersEnabled,
+      count: this.level.blockerCount,
+    });
     if (this.modePillEl) {
       this.modePillEl.textContent = this.level.label;
     }
@@ -116,6 +125,18 @@ export class PlayScene {
 
     if (!this.survival.isOverloaded) {
       this.player.update(dt, this.input);
+      this.blockers.update(dt, this.player, () => {
+        this.survival.danger = Math.min(100, this.survival.danger + 14);
+        this.combo.popups.push({
+          text: 'BLOCKER HIT! +14 DANGER',
+          x: this.player.x + this.player.width * 0.5,
+          y: this.player.y - 20,
+          vy: -55,
+          life: 0.85,
+          maxLife: 0.85,
+          isBreak: true,
+        });
+      });
       this.targets.update(dt, this.player, (target) => {
         this.combo.registerAction(target.style.label, target.points, target.x, target.y);
         this.survival.onPlayerAction(true);
@@ -139,6 +160,7 @@ export class PlayScene {
   render(ctx, width, height) {
     this.arena.render(ctx, width, height, () => {
       this.survival.renderSafeZone(ctx);
+      this.blockers.render(ctx);
       this.targets.render(ctx);
       this.player.render(ctx);
       this.combo.renderPopups(ctx);
