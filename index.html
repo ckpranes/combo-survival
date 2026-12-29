@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Combo Survival</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <main id="game-container" class="game-container">
+    <canvas id="game-canvas" aria-label="Combo Survival game canvas"></canvas>
+
+    <!-- Initial Launch Screen Overlay -->
+    <section id="launch-screen" class="launch-screen" aria-labelledby="game-title">
+      <div class="launch-card">
+        <p class="eyebrow">ARCADE SURVIVAL</p>
+        <h1 id="game-title" class="game-title">COMBO <span>SURVIVAL</span></h1>
+        <p class="tagline">Chain strikes. Keep the multiplier alive. Outlast the swarm.</p>
+
+        <div class="launch-actions">
+          <button id="start-btn" class="btn btn-primary" type="button">
+            Start Run
+          </button>
+        </div>
+
+        <div class="controls-hint" aria-label="Controls">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+          <span><kbd>Space</kbd> / <kbd>Click</kbd> Strike</span>
+          <span><kbd>Esc</kbd> Pause</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal HUD placeholder for active gameplay state -->
+    <header id="hud-overlay" class="hud-overlay" hidden>
+      <div class="hud-pill">PHASE 1: ARENA READY</div>
+      <button id="back-to-title-btn" class="btn btn-ghost" type="button">Title Screen</button>
+    </header>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
